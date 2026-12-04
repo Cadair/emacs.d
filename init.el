@@ -732,6 +732,7 @@ If FORCE-P, overwrite the destination file if it exists, without confirmation."
   (add-to-list 'eglot-server-programs '(markdown-mode . ("harper-ls" "--stdio")))
   (add-to-list 'eglot-server-programs '(yaml-ts-mode . ("yaml-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '(python-ts-mode . ("ty" "server")))
+  (add-to-list 'eglot-server-programs '(zig-mode . ("zls")))
   ;; Dynamically compose the workspace configuration so I can turn
   ;; things on and off as I want.  `eglot-workspace-configuration' is a
   ;; `defvar-local', so set the default value with `setq-default' (a
@@ -1169,6 +1170,8 @@ Automatically narrows to the YAML section on activation."
   :ensure t)
 
 (use-package just-ts-mode)
+
+(use-package zig-mode)
 
 (use-package magit
   :commands magit-status

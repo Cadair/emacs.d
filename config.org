@@ -995,6 +995,7 @@ Use visual block to uncomment easily in Org documents (C-v).
   (add-to-list 'eglot-server-programs '(markdown-mode . ("harper-ls" "--stdio")))
   (add-to-list 'eglot-server-programs '(yaml-ts-mode . ("yaml-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '(python-ts-mode . ("ty" "server")))
+  (add-to-list 'eglot-server-programs '(zig-mode . ("zls")))
   ;; Dynamically compose the workspace configuration so I can turn
   ;; things on and off as I want.  `eglot-workspace-configuration' is a
   ;; `defvar-local', so set the default value with `setq-default' (a
@@ -1564,6 +1565,12 @@ Automatically narrows to the YAML section on activation."
 
 #+begin_src emacs-lisp
 (use-package just-ts-mode)
+#+end_src
+
+*** Zig
+
+#+begin_src emacs-lisp
+(use-package zig-mode)
 #+end_src
 
 * Other Packages

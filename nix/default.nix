@@ -86,11 +86,12 @@
     which-key
     yasnippet-snippets
     zeal-at-point
+    zig-mode
   ]);
 in {
   options.cadair.emacs = {
     enable = lib.mkEnableOption "Cadair's emacs";
-    emacs-package = lib.mkPackageOption pkgs "emacs30-pgtk" { };
+    emacs-package = lib.mkPackageOption pkgs "emacs-pgtk" { };
   };
 
   config = lib.mkIf cfg.enable {
@@ -121,6 +122,8 @@ in {
       harper
       # mermaid
       mermaid-cli
+      # zig
+      zls
     ] ++ lib.optionals (pkgs.stdenv.isLinux) [
       wtype
     ];
