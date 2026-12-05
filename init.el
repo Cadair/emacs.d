@@ -418,7 +418,7 @@
   ;; Fix general.el leader key not working instantly in messages buffer with evil mode
   :ghook ('after-init-hook
           (lambda (&rest _)
-            (when-let ((messages-buffer (get-buffer "*Messages*")))
+            (when-let* ((messages-buffer (get-buffer "*Messages*")))
               (with-current-buffer messages-buffer
                 (evil-normalize-keymaps))))
           nil nil t)
@@ -582,11 +582,11 @@
     (dolist (file files)
       (when (featurep 'vc)
         (vc-file-clearprops file)
-        (when-let (buffer (get-file-buffer file))
+        (when-let* (buffer (get-file-buffer file))
           (with-current-buffer buffer
             (vc-refresh-state))))
       (when (featurep 'magit)
-        (when-let (default-directory (magit-toplevel (file-name-directory file)))
+        (when-let* (default-directory (magit-toplevel (file-name-directory file)))
           (cl-pushnew default-directory toplevels)))
       (unless (file-readable-p file)
         (when (bound-and-true-p recentf-mode)
@@ -1188,6 +1188,8 @@ Automatically narrows to the YAML section on activation."
 
 (use-package forge
   :after magit
+  :config
+  (setq forge-add-default-bindings nil)
   )
 
 (my-local-leader
@@ -1383,6 +1385,16 @@ Automatically narrows to the YAML section on activation."
   )
 
 (use-package browse-kill-ring)
+
+(use-package flyspell
+  :ensure nil
+  :custom
+  (ispell-dictionary "en_GB")             ; or "en_US" — pick one that's installed
+  ;; (ispell-program-name "hunspell")        ; hunspell handles UTF-8 natively
+  (ispell-extra-args '("--encoding=utf-8"))
+  :config
+  ;; Make sure flyspell talks to ispell in UTF-8
+  (set-default 'ispell-local-dictionary "en_GB"))
 
 (defun flyspell-on-for-buffer-type ()
   "Enable Flyspell appropriately for the major mode of the current buffer.  Uses `flyspell-prog-mode' for modes derived from `prog-mode', so only strings and comments get checked.  All other buffers get `flyspell-mode' to check all text.  If flyspell is already enabled, does nothing."
@@ -1793,17 +1805,18 @@ Automatically narrows to the YAML section on activation."
   (org-add-link-type "DCS" 'cadair-jira-open)
   )
 
-(defadvice org-capture
-    (after make-full-window-frame activate)
-  "Advise capture to be the only window when used as a popup"
-  (if (equal "emacs-capture" (frame-parameter nil 'name))
-      (delete-other-windows)))
+(defun cadair/org-capture-full-window (&rest _)
+  "Make capture the only window when used as a popup frame."
+  (when (equal "emacs-capture" (frame-parameter nil 'name))
+    (delete-other-windows)))
 
-(defadvice org-capture-finalize
-    (after delete-capture-frame activate)
-  "Advise capture-finalize to close the frame"
-  (if (equal "emacs-capture" (frame-parameter nil 'name))
-      (delete-frame)))
+(defun cadair/org-capture-finalize-delete-frame (&rest _)
+  "Close the frame when capture finalizes."
+  (when (equal "emacs-capture" (frame-parameter nil 'name))
+    (delete-frame)))
+
+(advice-add 'org-capture :after #'cadair/org-capture-full-window)
+(advice-add 'org-capture-finalize :after #'cadair/org-capture-finalize-delete-frame)
 
 (defvar cadair-capture-file "~/Notebooks/refile.org")
 (setq org-default-notes-file cadair-capture-file)
