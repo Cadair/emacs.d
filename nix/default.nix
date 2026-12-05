@@ -133,6 +133,11 @@ in {
       enable = true;
       package = cfg.emacs-package;
       extraPackages = emacsPackages;
+      overrides = self: super: {
+        ranger = super.ranger.overrideAttrs (old: {
+          packageRequires = (old.packageRequires or [ ]) ++ [ self.hydra ];
+        });
+      };
     };
 
     # consider having init.el built from config.org automatically here
