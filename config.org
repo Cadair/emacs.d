@@ -99,6 +99,10 @@ The repo is also a flake, so if you are mad enough to want to use this you can i
 - [[#runtime-performance][Runtime Performance]]
 
 * Important to load first
+  #+begin_src emacs-lisp
+;;; ...  -*- lexical-binding: t -*-
+  #+end_src
+
 ** Startup Performance
 Make startup faster by reducing the frequency of garbage collection. This will be set back when startup finishes.
 #+begin_src emacs-lisp
