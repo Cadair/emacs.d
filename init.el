@@ -657,6 +657,7 @@ If FORCE-P, overwrite the destination file if it exists, without confirmation."
                                     'display `((margin left-margin)
                                                (space :width 5))))))
   :custom
+  (flymake-show-diagnostics-at-end-of-line 'short)
   (flymake-indicator-type 'margins)
   (flymake-margin-indicators-string
    `((error ,(nerd-icons-faicon "nf-fa-remove_sign") compilation-error)
