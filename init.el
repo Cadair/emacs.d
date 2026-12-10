@@ -1721,7 +1721,6 @@ Automatically narrows to the YAML section on activation."
 ;; All my org files live in one directory
 (setq org-directory "~/Notebooks/")
 (setq cadair-default-org-files (file-expand-wildcards "~/Notebooks/*.org"))
-(setq cadair-extra-org-files (file-expand-wildcards "~/Notebooks/calendars/*.org"))
 
 ;; Some general config
 (setq org-duration-format 'h:mm)
@@ -1864,7 +1863,7 @@ Automatically narrows to the YAML section on activation."
                            (?B . (:foreground "LightSteelBlue"))
                            (?C . (:foreground "OliveDrab"))))
 
-(setq org-agenda-files (append cadair-default-org-files cadair-extra-org-files))
+(setq org-agenda-files '("~/Notebooks" "~/Notebooks/calendars/"))
 ;; Hide some tags from the agenda to reduce noise
 (setq org-agenda-hide-tags-regexp "dkist\\|sunpy\\|reoccurring\\|aperiocontracts")
 
