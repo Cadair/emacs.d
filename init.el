@@ -1389,12 +1389,9 @@ Automatically narrows to the YAML section on activation."
 (use-package flyspell
   :ensure nil
   :custom
-  (ispell-dictionary "en_GB")             ; or "en_US" — pick one that's installed
-  ;; (ispell-program-name "hunspell")        ; hunspell handles UTF-8 natively
-  (ispell-extra-args '("--encoding=utf-8"))
-  :config
-  ;; Make sure flyspell talks to ispell in UTF-8
-  (set-default 'ispell-local-dictionary "en_GB"))
+  (ispell-program-name "hunspell")
+  (ispell-dictionary "en_GB")
+  (ispell-local-dictionary "en_GB"))
 
 (defun flyspell-on-for-buffer-type ()
   "Enable Flyspell appropriately for the major mode of the current buffer.  Uses `flyspell-prog-mode' for modes derived from `prog-mode', so only strings and comments get checked.  All other buffers get `flyspell-mode' to check all text.  If flyspell is already enabled, does nothing."

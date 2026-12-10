@@ -109,7 +109,7 @@ in {
       python313Packages.pylsp-mypy
       unstable.ty
       # spelling
-      ispell
+      (hunspell.withDicts (d: [ d.en_GB-ise ]))
       # nix lsp
       nixd
       nixfmt
