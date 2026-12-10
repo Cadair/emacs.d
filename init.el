@@ -355,6 +355,13 @@
     "w -" '(evil-window-split :wk "Vertical Split")
     "w d" '(evil-window-delete :wk "Close window")
     "w D" '(toggle-window-dedicated :wk "Dedicate window to buffer")
+
+    "w r <right>" '(window-layout-rotate-clockwise :wk "Rotate the layout clockwise")
+    "w r <left>"  '(window-layout-rotate-anticlockwise :wk "Rotate the layout anticlockwise")
+    "w f <down>"  '(window-layout-flip-topdown :wk "Flip the layout top to bottom")
+    "w f <right>" '(window-layout-flip-leftright :wk "Flip the layout left to right")
+    "w t"         '(window-layout-transpose :wk "Turn horizontal splits into vertical splits and back")
+    "w o <right>" '(rotate-windows :wk "Keep the layout and move each buffer to the next window")
     )
 
   (start/leader-keys
