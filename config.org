@@ -63,7 +63,6 @@ The repo is also a flake, so if you are mad enough to want to use this you can i
   - [[#orderless][Orderless]]
   - [[#vertico-and-marginalia][Vertico and Marginalia]]
   - [[#consult][Consult]]
-  - [[#diminish][Diminish]]
   - [[#rainbow-delimiters][Rainbow Delimiters]]
   - [[#which-key][Which-Key]]
   - [[#treemacs][Treemacs]]
@@ -1803,13 +1802,6 @@ Check out their [[https://github.com/minad/consult][git repository]] for more aw
   )
 #+end_src
 
-** Diminish
-This package implements hiding or abbreviation of the modeline displays (lighters) of minor-modes.
-With this package installed, you can add ‘:diminish’ to any use-package block to hide that particular mode in the modeline.
-#+begin_src emacs-lisp
-(use-package diminish)
-#+end_src
-
 ** Rainbow Delimiters
 Adds colors to brackets.
 #+begin_src emacs-lisp
@@ -1823,7 +1815,6 @@ Which-key is a helper utility for keychords (which key to press).
 (use-package which-key
   :init
   (which-key-mode 1)
-  :diminish
   :custom
   (which-key-side-window-location 'bottom)
   (which-key-sort-order #'which-key-key-order-alpha) ;; Same as default, except single characters are sorted alphabetically

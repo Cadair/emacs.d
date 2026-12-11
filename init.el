@@ -1339,15 +1339,12 @@ Automatically narrows to the YAML section on activation."
         xref-show-definitions-function #'consult-xref)
   )
 
-(use-package diminish)
-
 (use-package rainbow-delimiters
   :hook (prog-mode . rainbow-delimiters-mode))
 
 (use-package which-key
   :init
   (which-key-mode 1)
-  :diminish
   :custom
   (which-key-side-window-location 'bottom)
   (which-key-sort-order #'which-key-key-order-alpha) ;; Same as default, except single characters are sorted alphabetically

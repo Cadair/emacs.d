@@ -21,7 +21,6 @@
     dape
     dashboard
     diff-hl
-    diminish
     doom-modeline
     eat
     eglot
