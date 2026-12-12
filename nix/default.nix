@@ -139,7 +139,7 @@ in {
       };
     };
 
-    # consider having init.el built from config.org automatically here
+    # consider having init.el built from init.org automatically here
     # with pkgs.runCommand
     home.file.emacs-init = {
       source = ../init.el;

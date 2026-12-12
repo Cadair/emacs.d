@@ -1,8 +1,8 @@
-* (#+PROPERTY: header-args:emacs-lisp :tangle ./init.el :mkdirp yes)
+* (#+PROPERTY: header-args:emacs-lisp :tangle yes :mkdirp yes)
 #+Title: Cadair's Emacs Config
 #+Author: Stuart Mumford
 #+Description: Based on the excellent Kickstart https://github.com/MiniApollo/kickstart.emacs
-#+PROPERTY: header-args:emacs-lisp :tangle ./init.el :mkdirp yes
+#+PROPERTY: header-args:emacs-lisp :tangle yes :mkdirp yes
 #+Startup: Overview
 #+Options: toc:2
 
@@ -24,7 +24,7 @@ The repo is also a flake, so if you are mad enough to want to use this you can i
 :PROPERTIES:
 :VISIBILITY: all
 :END:
-- [[#property-header-argsemacs-lisp-tangle-initel-mkdirp-yes][(#+PROPERTY: header-args:emacs-lisp :tangle ./init.el :mkdirp yes)]]
+- [[#property-header-argsemacs-lisp-tangle-yes-mkdirp-yes][(#+PROPERTY: header-args:emacs-lisp :tangle yes :mkdirp yes)]]
 - [[#about][About]]
   - [[#nix][Nix]]
 - [[#important-to-load-first][Important to load first]]
@@ -218,6 +218,21 @@ And for pytest buffers make sure that escape (including while it's running) also
 #+end_src
 * Keybindings
 A keybinding framework to set keybindings easily. Uses https://github.com/noctuid/general.el
+#+begin_src emacs-lisp
+;; the definers are macros, so they must be defined at compile time as well
+;; as runtime, as nix byte-compiles this config (trivialBuild) and a macro
+ ;; called as a function is an invalid-function error
+(eval-and-compile
+  (require 'general)
+  (general-create-definer my-local-leader
+    :prefix ",")
+  (general-create-definer start/leader-keys
+    :states '(normal insert visual motion emacs)
+    :keymaps 'override
+    :prefix "SPC"           ;; Set leader key
+    :global-prefix "C-SPC")) ;; Set global leader key
+#+end_src
+
 #+begin_src emacs-lisp
 (use-package general
   :config
