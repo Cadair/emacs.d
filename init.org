@@ -135,26 +135,16 @@ We use the default package manager package.el with use-package. Alternative pack
 install packages from git repositories, if you want a specific, not very popular package that is not available on elpa or melpa,
 or you want UI (elpaca) and other things.
 
-If you are interested in these other package managers, check out their git repositories or search for more package managers.
-In my experience Package.el is not slow and gets the job done.
-
 To update/upgrade packages, use the package-upgrade-all command.
 Check out the use-package [[https://www.gnu.org/software/emacs/manual/use-package.html][documentation]] to see how to use it.
-With Emacs 29 use-package is now built-in.
 
-This config block is to enable installing packages with emacs
 #+begin_src emacs-lisp
-;; (require 'use-package-ensure) ;; Load use-package-always-ensure
-;; (setq use-package-always-ensure t) ;; Always ensures that a package is installed
-;; (setq package-archives '(("melpa" . "https://melpa.org/packages/") ;; Sets default package repositories
-;;                          ("org" . "https://orgmode.org/elpa/")
-;;                          ("elpa" . "https://elpa.gnu.org/packages/")
-;;                          ("nongnu" . "https://elpa.nongnu.org/nongnu/"))) ;; For Eat Terminal
-#+end_src
-
-This config block is for when all the emacs packages are installed with nix
-#+begin_src emacs-lisp
-(setq package-archives nil)
+(require 'use-package-ensure) ;; Load use-package-always-ensure
+(setq use-package-always-ensure t) ;; Always ensures that a package is installed
+(setq package-archives '(("melpa" . "https://melpa.org/packages/") ;; Sets default package repositories
+                         ("org" . "https://orgmode.org/elpa/")
+                         ("elpa" . "https://elpa.gnu.org/packages/")
+                         ("nongnu" . "https://elpa.nongnu.org/nongnu/"))) ;; For Eat Terminal
 #+end_src
 
 ** Evil Mode
@@ -920,6 +910,7 @@ First setup project.el
 Then tab-bar
 #+BEGIN_SRC emacs-lisp
 (use-package tab-bar
+  :ensure nil
   :hook (after-init . tab-bar-mode)
   )
 #+END_SRC
@@ -2870,6 +2861,7 @@ This helper is a way of inserting links to other org headings quickly, so I can 
 )
 
 (use-package khalel-icalendar
+  :ensure khalel
   :after mu4e
 )
 
@@ -2878,14 +2870,6 @@ This helper is a way of inserting links to other org headings quickly, so I can 
   ;; (calfw-org-agenda-schedule-args '(:timestamp))
   ;; (calfw-org-overwrite-default-keybinding t)
   :config
-  (setq calfw-fchar-junction ?╋
-        calfw-fchar-vertical-line ?┃
-        calfw-fchar-horizontal-line ?━
-        calfw-fchar-left-junction ?┣
-        calfw-fchar-right-junction ?┫
-        calfw-fchar-top-junction ?┯
-        calfw-fchar-top-left-corner ?┏
-        calfw-fchar-top-right-corner ?┓)
 )
 (defun cadair/open-calendar ()
   (interactive)
@@ -2935,6 +2919,7 @@ This helper is a way of inserting links to other org headings quickly, so I can 
   (org-msg-mode))
 
 (use-package mu4e-contrib
+  :ensure mu4e
   :after mu4e)
 
 (use-package mu4e

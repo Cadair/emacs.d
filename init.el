@@ -13,14 +13,12 @@
 
 (add-hook 'org-mode-hook (lambda () (add-hook 'after-save-hook #'start/org-babel-tangle-config)))
 
-;; (require 'use-package-ensure) ;; Load use-package-always-ensure
-;; (setq use-package-always-ensure t) ;; Always ensures that a package is installed
-;; (setq package-archives '(("melpa" . "https://melpa.org/packages/") ;; Sets default package repositories
-;;                          ("org" . "https://orgmode.org/elpa/")
-;;                          ("elpa" . "https://elpa.gnu.org/packages/")
-;;                          ("nongnu" . "https://elpa.nongnu.org/nongnu/"))) ;; For Eat Terminal
-
-(setq package-archives nil)
+(require 'use-package-ensure) ;; Load use-package-always-ensure
+(setq use-package-always-ensure t) ;; Always ensures that a package is installed
+(setq package-archives '(("melpa" . "https://melpa.org/packages/") ;; Sets default package repositories
+                         ("org" . "https://orgmode.org/elpa/")
+                         ("elpa" . "https://elpa.gnu.org/packages/")
+                         ("nongnu" . "https://elpa.nongnu.org/nongnu/"))) ;; For Eat Terminal
 
 (use-package evil
   :init ;; Execute code Before a package is loaded
@@ -672,6 +670,7 @@ If FORCE-P, overwrite the destination file if it exists, without confirmation."
   )
 
 (use-package tab-bar
+  :ensure nil
   :hook (after-init . tab-bar-mode)
   )
 
@@ -2164,6 +2163,7 @@ Automatically narrows to the YAML section on activation."
 )
 
 (use-package khalel-icalendar
+  :ensure khalel
   :after mu4e
 )
 
@@ -2172,14 +2172,6 @@ Automatically narrows to the YAML section on activation."
   ;; (calfw-org-agenda-schedule-args '(:timestamp))
   ;; (calfw-org-overwrite-default-keybinding t)
   :config
-  (setq calfw-fchar-junction ?╋
-        calfw-fchar-vertical-line ?┃
-        calfw-fchar-horizontal-line ?━
-        calfw-fchar-left-junction ?┣
-        calfw-fchar-right-junction ?┫
-        calfw-fchar-top-junction ?┯
-        calfw-fchar-top-left-corner ?┏
-        calfw-fchar-top-right-corner ?┓)
 )
 (defun cadair/open-calendar ()
   (interactive)
@@ -2203,6 +2195,7 @@ Automatically narrows to the YAML section on activation."
   (org-msg-mode))
 
 (use-package mu4e-contrib
+  :ensure mu4e
   :after mu4e)
 
 (use-package mu4e
