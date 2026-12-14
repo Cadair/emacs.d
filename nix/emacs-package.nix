@@ -1,5 +1,6 @@
 {pkgs, emacs-overlay}: let
   emacsPkgs = pkgs.extend emacs-overlay.overlays.emacs;
+  melpaPkgs = pkgs.extend emacs-overlay.overlays.package;
 in
 (emacsPkgs.emacsWithPackagesFromUsePackage {
   # Your Emacs config file. Org mode babel files are also
@@ -48,7 +49,7 @@ in
     # Extra emacs packages not in use-package directives
     epkgs.treesit-grammars.with-all-grammars
     # Pull in new version with #150 fixed
-    emacsPackages.base16-theme
+    melpaPkgs.emacsPackages.base16-theme
     # Other packages / tools used by emacs
     ## Core Tools
     git
