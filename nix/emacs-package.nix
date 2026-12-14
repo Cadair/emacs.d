@@ -47,6 +47,7 @@ in
   extraEmacsPackages = epkgs: with pkgs; [
     # Extra emacs packages not in use-package directives
     epkgs.treesit-grammars.with-all-grammars
+    epkgs.base16-theme
     # Other packages / tools used by emacs
     ## Core Tools
     git

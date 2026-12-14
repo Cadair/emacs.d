@@ -27,7 +27,7 @@ in
         fira-code-symbols
         emacs-all-the-icons-fonts
       ]
-      ++ lib.optionals (pkgs.stdenv.isLinux) [
+      ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux) [
         wtype
       ];
 
