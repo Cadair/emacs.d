@@ -1,7 +1,6 @@
 {
   description = "Cadair's Emacs Config";
 
-
   inputs = {
     flake-parts.url = "github:hercules-ci/flake-parts";
 
@@ -17,33 +16,76 @@
     };
   };
 
-  outputs = inputs@{ flake-parts, emacs-overlay, ... }:
-  # https://flake.parts/module-arguments.html
-  flake-parts.lib.mkFlake { inherit inputs; } (top@{ config, withSystem, moduleWithSystem, ... }: {
-    imports = [
-      # Optional: use external flake logic, e.g.
-      inputs.home-manager.flakeModules.home-manager
-    ];
-    flake = {
-      # Put your original flake attributes here.
-      homeModules.cadair-emacs = { ... }:
+  outputs =
+    inputs@{ self, flake-parts, home-manager, emacs-overlay, ... }:
+    # https://flake.parts/module-arguments.html
+    flake-parts.lib.mkFlake { inherit inputs; } (
+      { moduleWithSystem, withSystem, ... }:
       {
-        imports = [ ./nix ];
-      };
-    };
-    systems = [
-      # systems for which you want to build the `perSystem` attributes
-      "x86_64-linux"
-      # ...
-    ];
-    perSystem = { config, pkgs, ... }: {
-      # Recommended: move all package definitions here.
-      # e.g. (assuming you have a nixpkgs input)
-      # packages.foo = pkgs.callPackage ./foo/package.nix { };
-      # packages.bar = pkgs.callPackage ./bar/package.nix {
-      #   foo = config.packages.foo;
-      # };
-      packages.cadair-emacs = import ./nix/emacs-package.nix {inherit pkgs emacs-overlay;};
-    };
-  });
+        imports = [
+          inputs.home-manager.flakeModules.home-manager
+        ];
+
+        systems = [
+          "x86_64-linux"
+          "aarch64-linux"
+        ];
+
+        perSystem = { self', pkgs, ... }: {
+          packages.cadair-emacs = import ./nix/emacs-package.nix {
+            inherit pkgs emacs-overlay;
+          };
+          packages.default = self'.packages.cadair-emacs;
+
+          checks.emacs-package = self'.packages.cadair-emacs;
+          checks.home-config = self.homeConfigurations.test.activationPackage;
+
+          apps.test-emacs = {
+            type = "app";
+            program = pkgs.writeShellApplication {
+              name = "test-emacs";
+              runtimeInputs = [ pkgs.coreutils ];
+              text = ''
+                testHome="$(mktemp -d /tmp/emacs-test-home.XXXXXX)"
+                echo "Throwaway HOME: $testHome"
+                exec env -i \
+                  HOME="$testHome" \
+                  TERM="''${TERM:-xterm-256color}" \
+                  DISPLAY="''${DISPLAY:-}" \
+                  WAYLAND_DISPLAY="''${WAYLAND_DISPLAY:-}" \
+                  XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-}" \
+                  "${self'.packages.cadair-emacs}/bin/emacs" "$@"
+              '';
+            };
+          };
+        };
+
+        flake = {
+          homeModules.cadair-emacs = moduleWithSystem (
+            { config, ... }:
+            { lib, ... }:
+            {
+              imports = [ ./nix ];
+              cadair.emacs.emacs-package = lib.mkDefault config.packages.cadair-emacs;
+            }
+          );
+          homeConfigurations.test =
+            withSystem "x86_64-linux" (
+              { pkgs, ... }:
+              home-manager.lib.homeManagerConfiguration {
+                inherit pkgs;
+                modules = [
+                  self.homeModules.cadair-emacs
+                  {
+                    home.username = "test";
+                    home.homeDirectory = "/home/test";
+                    home.stateVersion = "25.05";
+                    cadair.emacs.enable = true;
+                  }
+                ];
+              }
+            );
+        };
+      }
+    );
 }

@@ -69,6 +69,19 @@
    :states '(motion normal)
    "<escape>" 'quit-window))
 
+;; the definers are macros, so they must be defined at compile time as well
+;; as runtime, as nix byte-compiles this config (trivialBuild) and a macro
+ ;; called as a function is an invalid-function error
+(eval-and-compile
+  (require 'general)
+  (general-create-definer my-local-leader
+    :prefix ",")
+  (general-create-definer start/leader-keys
+    :states '(normal insert visual motion emacs)
+    :keymaps 'override
+    :prefix "SPC"           ;; Set leader key
+    :global-prefix "C-SPC")) ;; Set global leader key
+
 (use-package general
   :config
   (general-evil-setup)
@@ -2404,6 +2417,10 @@ Automatically narrows to the YAML section on activation."
                              (undecorated . f)))))
   (select-frame frame)
     (dashboard-open)))
+
+(let ((extra-config (expand-file-name "extra-config.el" user-emacs-directory)))
+  (when (file-exists-p extra-config)
+    (load extra-config)))
 
 ;; Make gc pauses faster by decreasing the threshold.
 (setq gc-cons-threshold (* 2 1000 1000))

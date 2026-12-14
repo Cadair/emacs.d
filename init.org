@@ -95,6 +95,7 @@ The repo is also a flake, so if you are mad enough to want to use this you can i
   - [[#email][Email]]
   - [[#emacs-everywhere][Emacs Everywhere]]
   - [[#new-client-frame][New Client Frame]]
+- [[#extra-config][Extra Config]]
 - [[#runtime-performance][Runtime Performance]]
 
 * Important to load first
@@ -3157,6 +3158,16 @@ I haven't used emacsclient much because I want a new frame, so let's make a help
                              (undecorated . f)))))
   (select-frame frame)
     (dashboard-open)))
+#+end_src
+
+* Extra Config
+
+This block loads a ~/.emacs.d/extra-config.el~ file as a way of allowing the nix module to inject new config.
+
+#+begin_src emacs-lisp
+(let ((extra-config (expand-file-name "extra-config.el" user-emacs-directory)))
+  (when (file-exists-p extra-config)
+    (load extra-config)))
 #+end_src
 
 * Runtime Performance

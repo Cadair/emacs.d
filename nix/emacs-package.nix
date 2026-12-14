@@ -44,8 +44,40 @@ in
   # Optionally provide extra packages not in the configuration file.
   # This can also include extra executables to be run by Emacs (linters,
   # language servers, formatters, etc)
-  extraEmacsPackages = epkgs: [
+  extraEmacsPackages = epkgs: with pkgs; [
+    # Extra emacs packages not in use-package directives
     epkgs.treesit-grammars.with-all-grammars
+    # Other packages / tools used by emacs
+    ## Core Tools
+    git
+    ripgrep
+    fd
+    # Spelling
+    (hunspell.withDicts (d: [ d.en_GB-ise ]))
+    ## Python LSPs
+    ty
+    python314Packages.python-lsp-server
+    python314Packages.pylsp-mypy
+    ## DAP
+    python314Packages.debugpy
+    ## Python Linters / Tools
+    python314Packages.ruff
+    python314Packages.debugpy
+    # Other LSPs
+    ## Nix
+    nixd
+    nixfmt
+    ## YAML
+    yaml-language-server
+    ## Language
+    harper
+    ## zig
+    zls
+    # Other Tools
+    ## rust
+    rust-analyzer
+    ## mermaid
+    mermaid-cli
   ];
 
   # Optionally override derivations.

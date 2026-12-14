@@ -3,154 +3,38 @@
   lib,
   pkgs,
   ...
-}: let
+}:
+let
   cfg = config.cadair.emacs;
-  emacsPackages = (epkgs: with epkgs; [
-    alert
-    auctex
-    blamer
-    breadcrumb
-    browse-kill-ring
-    calfw-org
-    cape
-    consult
-    consult-eglot
-    consult-gh
-    consult-gh-forge
-    corfu
-    dape
-    dashboard
-    diff-hl
-    doom-modeline
-    eat
-    eglot
-    evil
-    evil-collection
-    evil-nerd-commenter
-    flymake
-    flymake-ruff
-    forge
-    general
-    git-link
-    git-timemachine
-    hl-todo
-    htmlize
-    indent-bars
-    jinja2-mode
-    just-ts-mode
-    khalel
-    magit
-    marginalia
-    mermaid-mode
-    micromamba
-    mixed-pitch
-    mu4e
-    nerd-icons
-    nerd-icons-completion
-    nerd-icons-completion
-    nerd-icons-corfu
-    nerd-icons-dired
-    nerd-icons-ibuffer
-    nix-ts-mode
-    orderless
-    org-caldav
-    org-modern
-    org-msg
-    ox-reveal
-    project
-    python-black
-    python-isort
-    python-pytest
-    pyvenv
-    quarto-mode
-    rainbow-delimiters
-    ranger
-    reformatter
-    request
-    ruff-format
-    rustic
-    secretaria
-    tabspaces
-    terraform-mode
-    toc-org
-    tree-sitter
-    tree-sitter-langs
-    treemacs
-    treemacs-evil
-    treemacs-magit
-    treesit-fold
-    treesit-grammars.with-all-grammars
-    vertico
-    vlf
-    which-key
-    yasnippet-snippets
-    zeal-at-point
-    zig-mode
-  ]);
-in {
+in
+{
   options.cadair.emacs = {
     enable = lib.mkEnableOption "Cadair's emacs";
-    emacs-package = lib.mkPackageOption pkgs "emacs-pgtk" { };
+    emacs-package = lib.mkOption { type = lib.types.package; };
+    extraConfig = lib.mkOption {
+      type = lib.types.lines;
+      default = "";
+    };
   };
 
   config = lib.mkIf cfg.enable {
-    home.packages = with pkgs; [
-      fira-code
-      nerd-fonts.fira-code
-      fira-code-symbols
-      git
-      ripgrep
-      fd
-      emacs-all-the-icons-fonts
-      # lsp
-      python313Packages.python-lsp-server
-      python313Packages.ruff
-      python313Packages.pylsp-mypy
-      unstable.ty
-      # spelling
-      (hunspell.withDicts (d: [ d.en_GB-ise ]))
-      # nix lsp
-      nixd
-      nixfmt
-      # dap
-      python313Packages.debugpy
-      # rust
-      unstable.rust-analyzer
-      # yaml
-      yaml-language-server
-      harper
-      # mermaid
-      mermaid-cli
-      # zig
-      zls
-    ] ++ lib.optionals (pkgs.stdenv.isLinux) [
-      wtype
-    ];
+    home.packages =
+      with pkgs;
+      [
+        cfg.emacs-package
+        fira-code
+        nerd-fonts.fira-code
+        fira-code-symbols
+        emacs-all-the-icons-fonts
+      ]
+      ++ lib.optionals (pkgs.stdenv.isLinux) [
+        wtype
+      ];
 
-    # emacs
-    programs.emacs = {
-      enable = true;
-      package = cfg.emacs-package;
-      extraPackages = emacsPackages;
-      overrides = self: super: {
-        ranger = super.ranger.overrideAttrs (old: {
-          packageRequires = (old.packageRequires or [ ]) ++ [ self.hydra ];
-        });
-      };
+    home.file.emacs-extra-config = lib.mkIf (cfg.extraConfig != "") {
+      text = cfg.extraConfig;
+      target = ".emac.d/extra-config.el";
     };
-
-    # consider having init.el built from init.org automatically here
-    # with pkgs.runCommand
-    home.file.emacs-init = {
-      source = ../init.el;
-      target = ".emacs.d/init.el";
-    };
-
-    # home.file.emacs-local-packages = {
-    #   source = ../local-packages;
-    #   target = ".emacs.d/local-packages/";
-    #   recursive = true;
-    # };
 
     home.file.emacs-snippets = {
       source = ../snippets;
@@ -166,7 +50,7 @@ in {
         #!/bin/sh
         # Setup info here: http://www.mediaonfire.com/blog/2017_07_21_org_protocol_firefox.html
         ${cfg.emacs-package.out}/bin/emacsclient -c -F "((name . \"emacs-capture\") (title . \"emacs-capture\") (height . 30) (width . 110))" "$@" &
-        '';
+      '';
     };
 
     # Add a protocol handler for org-protocol which uses our capture script
@@ -176,39 +60,48 @@ in {
       org-protocol = {
         name = "org-protocol";
         exec = "${config.home.homeDirectory}/.config/bin/emacs-capture %u";
-        type= "Application";
+        type = "Application";
         terminal = false;
         categories = [ "System" ];
         mimeType = [ "x-scheme-handler/org-protocol" ];
       };
     };
 
+    # We rely on this exisiting
+    home.file.session_env = lib.mkDefault {
+      target = ".local/share/hm-session.env";
+      text = "";
+    };
+
     # Write a custom emacsd
     systemd.user.services.emacsd = {
       Unit = {
         Description = "Emacs: the extensible, self-documenting text editor";
-        After = ["graphical-session.target"];
+        After = [ "graphical-session.target" ];
       };
 
       Service = {
-        Environment = ["PATH=/run/current-system/sw/bin/:${config.home.homeDirectory}/.nix-profile/bin/" ];
+        Environment = [ "PATH=/run/current-system/sw/bin/:${config.home.homeDirectory}/.nix-profile/bin/" ];
         EnvironmentFile = "${config.home.homeDirectory}/${config.home.file.session_env.target}";
         Type = "forking";
-        ExecStart = "${config.programs.emacs.finalPackage.out}/bin/emacs --daemon";
-        ExecStop = "${config.programs.emacs.finalPackage.out}/bin/emacsclient --eval (kill-emacs)";
+        ExecStart = "${cfg.emacs-package.out}/bin/emacs --daemon";
+        ExecStop = "${cfg.emacs-package.out}/bin/emacsclient --eval (kill-emacs)";
         Restart = "always";
       };
 
       Install = {
-        WantedBy = ["graphical-session.target" "sway-session.target"];
+        WantedBy = [
+          "graphical-session.target"
+          "sway-session.target"
+        ];
       };
     };
 
     systemd.user.services.emacs-todo = {
       Unit = {
         Description = "Emacs Agenda Window";
-        After = ["emacsd.service"];
-        Requires = ["emacsd.service"];
+        After = [ "emacsd.service" ];
+        Requires = [ "emacsd.service" ];
       };
 
       Service = {
@@ -219,7 +112,7 @@ in {
       };
 
       Install = {
-        WantedBy = ["sway-session.target"];
+        WantedBy = [ "sway-session.target" ];
       };
     };
 
@@ -234,7 +127,7 @@ in {
         json=$(${cfg.emacs-package.out}/bin/emacsclient --eval '(org-clock-waybar-output-task)' 2> /dev/null)
         status=$?
         [ $status -eq 0 ] && echo $(echo $json | ${pkgs.jq}/bin/jq fromjson --unbuffered --compact-output) || echo ""
-    '';
+      '';
     };
   };
 }
