@@ -20,6 +20,14 @@ This literate config is was started from the excellent [[https://github.com/Mini
 Included in this repo is a [[https://github.com/nix-community/home-manager][home-manager]] module which adds this config and sets up an emacsd with systemd and my emacs agenda window and capture popups.
 The repo is also a flake, so if you are mad enough to want to use this you can include it in your flake based config as well.
 
+It's also now possible to run emacs with my config built in as default.el, you can do this with nix run:
+
+#+begin_src
+
+nix run github:Cadair/emacs.d
+
+#+end_src
+
 * Table Of Contents :toc:
 :PROPERTIES:
 :VISIBILITY: all
