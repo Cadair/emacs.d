@@ -22,11 +22,7 @@ The repo is also a flake, so if you are mad enough to want to use this you can i
 
 It's also now possible to run emacs with my config built in as default.el, you can do this with nix run:
 
-#+begin_src :tangle nil
-
-nix run github:Cadair/emacs.d
-
-#+end_src
+~nix run github:Cadair/emacs.d~
 
 * Table Of Contents :toc:
 :PROPERTIES:
