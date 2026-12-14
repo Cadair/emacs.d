@@ -32,7 +32,7 @@ in
       ];
 
     home.file.emacs-extra-config = lib.mkIf (cfg.extraConfig != "") {
-      text = cfg.extraConfig;
+      text = ";;; ...  -*- lexical-binding: t -*-\n" + cfg.extraConfig;
       target = ".emac.d/extra-config.el";
     };
 

@@ -78,6 +78,8 @@ in
     rust-analyzer
     ## mermaid
     mermaid-cli
+    ## gh for consult-gh
+    gh
   ];
 
   # Optionally override derivations.
