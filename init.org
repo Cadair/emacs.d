@@ -25,6 +25,12 @@ At the end of this config [[*Extra Config]] the ~$user-emacs-directory / extra-c
 
 Also included in this repo is a [[https://github.com/nix-community/home-manager][home-manager]] module which adds this config and sets up an emacsd with systemd and my emacs agenda window and capture popups.
 
+*** Customising
+
+If you want to just wholesale use this config but tweak a few things, I'm going to try and write this in a way you can override a few variables in ~extra-config.el~.
+
+One particular region of customisation is the org-mode setup, have a look at [[*Org Related Variables]] to customise which org files are used for notes and agendas.
+
 * Table Of Contents :toc:
 :PROPERTIES:
 :VISIBILITY: all
@@ -80,6 +86,7 @@ Also included in this repo is a [[https://github.com/nix-community/home-manager]
   - [[#vlf][VLF]]
   - [[#zeal][Zeal]]
 - [[#org-mode][Org Mode]]
+  - [[#org-related-variables][Org Related Variables]]
   - [[#visuals][Visuals]]
   - [[#vertico-fixes][Vertico Fixes]]
   - [[#other-packages-1][Other Packages]]
@@ -1968,7 +1975,7 @@ Add support for loading very large files
 
 Orgy orgy org mode.
 
-Some variables
+** Org Related Variables
 #+begin_src emacs-lisp
 ;; All my org files live in one directory.
 (setq org-directory "~/Notebooks/")
