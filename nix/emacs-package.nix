@@ -45,11 +45,49 @@ in
   # Optionally provide extra packages not in the configuration file.
   # This can also include extra executables to be run by Emacs (linters,
   # language servers, formatters, etc)
-  extraEmacsPackages = epkgs: with pkgs; [
+  extraEmacsPackages = epkgs: with pkgs; let
+    gitEmacs = { pname, owner, version, rev, hash, repo ? pname, packageRequires ? [ ] }:
+      epkgs.trivialBuild {
+        inherit pname version packageRequires;
+        src = fetchFromGitHub { inherit owner repo rev hash; };
+      };
+  in [
     # Extra emacs packages not in use-package directives
     epkgs.treesit-grammars.with-all-grammars
     # Pull in new version with #150 fixed
     melpaPkgs.emacsPackages.base16-theme
+    (gitEmacs {
+      pname = "combobulate";
+      owner = "mickeynp";
+      version = "20260921";
+      rev = "f7ea37b7ed5a463781a4b7122e4563f1c0fdc90f";
+      hash = "sha256:1qdlmgp59mxdx8iy736086kmpvzfblfhq388w04yp2qng1klap66";
+    })
+    (gitEmacs {
+      pname = "ox-reveal";
+      owner = "Cadair";
+      repo = "org-reveal";
+      version = "20250605";
+      rev = "5e2980755b3c794d9beb9dca73e2f2dce06c2390";
+      hash = "sha256:01yiwdkybdglsd75x6lrvghn0gp6bnn1dzc7rh0k6y7kkj9nr6in";
+    })
+    (epkgs.trivialBuild {
+      pname = "org-clock-waybar";
+      version = "20260415";
+      src = fetchgit {
+        url = "https://gitea.polonkai.eu/gergely/org-clock-waybar.git";
+        rev = "36544be31d635609f511c91a4ca2fdb0c4ac34da";
+        hash = "sha256:1brf5z9317vrzi5iylhj5nshcwb4w87zhavc325y6cway8s9c795";
+      };
+    })
+    (gitEmacs {
+      pname = "org-clock-float";
+      owner = "Cadair";
+      version = "20261210";
+      rev = "fe36c68205572d1316646cca4b082ce11681a62b";
+      hash = "sha256:0j5k4mnppccpxpxjhg4igwgdicw2b483138zyflcl6c5fgmw4wf8";
+      packageRequires = [ epkgs.request ];
+    })
     # Other packages / tools used by emacs
     ## Core Tools
     git
