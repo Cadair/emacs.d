@@ -1,4 +1,3 @@
-* (#+PROPERTY: header-args:emacs-lisp :tangle yes :mkdirp yes)
 #+Title: Cadair's Emacs Config
 #+Author: Stuart Mumford
 #+Description: Based on the excellent Kickstart https://github.com/MiniApollo/kickstart.emacs
@@ -17,18 +16,19 @@ This literate config is was started from the excellent [[https://github.com/Mini
 
 ** Nix
 
-Included in this repo is a [[https://github.com/nix-community/home-manager][home-manager]] module which adds this config and sets up an emacsd with systemd and my emacs agenda window and capture popups.
-The repo is also a flake, so if you are mad enough to want to use this you can include it in your flake based config as well.
-
-It's also now possible to run emacs with my config built in as default.el, you can do this with nix run:
+In addition to this emacs config, this repo also contains a nix flake, which defines a custom emacs package with all the emacs and system tools needed to use this configuration, so if you are mad enough to want to use this you can include it in your flake based config, or use it with ~nix run~.
 
 ~nix run github:Cadair/emacs.d~
+
+This runs emacs with ~--init-dir=~/.cadair-emacs.d/~ to avoid stepping on any existing emacs configurations.
+At the end of this config [[*Extra Config]] the ~$user-emacs-directory / extra-config.el~ file is loaded (so ~~/.cadair-emacs.d/extra-config.el~ when run with ~nix run~) is loaded, allowing you to further customise this config.
+
+Also included in this repo is a [[https://github.com/nix-community/home-manager][home-manager]] module which adds this config and sets up an emacsd with systemd and my emacs agenda window and capture popups.
 
 * Table Of Contents :toc:
 :PROPERTIES:
 :VISIBILITY: all
 :END:
-- [[#property-header-argsemacs-lisp-tangle-yes-mkdirp-yes][(#+PROPERTY: header-args:emacs-lisp :tangle yes :mkdirp yes)]]
 - [[#about][About]]
   - [[#nix][Nix]]
 - [[#important-to-load-first][Important to load first]]
@@ -458,7 +458,7 @@ A keybinding framework to set keybindings easily. Uses https://github.com/noctui
     "o f" '(consult-org-agenda :wk "Find Agenda Item")
     "o h" '(org-insert-todo-heading :wk "Insert TODO heading")
     "o s" '(org-insert-todo-subheading :wk "Insert TODO subheading")
-    "o t" '(lambda() (interactive)(find-file "~/Notebooks/ToDo.org") :wk "Open ToDo.org")
+    "o t" '(lambda() (interactive)(find-file (concat org-directory "ToDo.org")) :wk "Open ToDo.org")
     )
 
   (start/leader-keys
@@ -1970,8 +1970,21 @@ Orgy orgy org mode.
 
 Some variables
 #+begin_src emacs-lisp
+;; All my org files live in one directory.
+(setq org-directory "~/Notebooks/")
+
+;; My main agenda files are flat in that one directory.
+(setq cadair-default-org-files (file-expand-wildcards (concat org-directory "*.org")))
+
+;; Capture new org notes into this file by default
+(defvar cadair-capture-file (concat org-directory "refile.org"))
+
+;; Agenda files (or directories)
+(setq org-agenda-files '(org-directory (concat org-directory "calendars/")))
+
+;; Each year gets it's own panning file.
 (setq cadair-year-plan
-      (expand-file-name (format "~/Notebooks/%s.org"
+      (expand-file-name (format (concat org-directory "%s.org")
                                 (format-time-string "%Y"))))
                                 #+end_src
 
@@ -2347,9 +2360,6 @@ Org-Agenda
 ** Task Management
    This is where we increase our line count.
    #+begin_src emacs-lisp
-   ;; All my org files live in one directory
-   (setq org-directory "~/Notebooks/")
-   (setq cadair-default-org-files (file-expand-wildcards "~/Notebooks/*.org"))
 
    ;; Some general config
    (setq org-duration-format 'h:mm)
@@ -2413,7 +2423,7 @@ Org-Agenda
      :hook
      (after-init-hook . secretaria-unknown-time-always-remind-me)
      :custom
-     (secretaria-clocked-task-save-file "~/Notebooks/secretaria-clocked-task")
+     (secretaria-clocked-task-save-file (concat org-directory "secretaria-clocked-task"))
      (secretaria-notification-to-html t)
      )
    #+end_src
@@ -2467,7 +2477,6 @@ Org-Agenda
    (advice-add 'org-capture :after #'cadair/org-capture-full-window)
    (advice-add 'org-capture-finalize :after #'cadair/org-capture-finalize-delete-frame)
 
-   (defvar cadair-capture-file "~/Notebooks/refile.org")
    (setq org-default-notes-file cadair-capture-file)
 
    ;; This seems to work for protocol setup: http://www.mediaonfire.com/blog/2017_07_21_org_protocol_firefox.html
@@ -2491,8 +2500,8 @@ Org-Agenda
                   "* %? :NOTE:\n%U\n%a\n" :clock-in t :clock-resume t)
                  ("h" "Habit" entry (file cadair-capture-file)
                   "* NEXT %?\n%U\n%a\nSCHEDULED: %(format-time-string \"%<<%Y-%m-%d %a .+1d/3d>>\")\n:PROPERTIES:\n:STYLE: habit\n:REPEAT_TO_STATE: NEXT\n:END:\n")
-                 ("d" "Day Block Planning" entry (file+olp+datetree cadair-year-plan) (file "~/Notebooks/capture_templates/day_block.org") :empty-lines 1 :tree-type week :time-prompt t)
-                 ("w" "Week Block Planning" entry (file+olp cadair-year-plan "2026") (file "~/Notebooks/capture_templates/week_block.org") :empty-lines 1))))
+                 ("d" "Day Block Planning" entry (file+olp+datetree cadair-year-plan) (file (concat org-directory "capture_templates/day_block.org")) :empty-lines 1 :tree-type week :time-prompt t)
+                 ("w" "Week Block Planning" entry (file+olp cadair-year-plan "2026") (file (concat org-directory "capture_templates/week_block.org")) :empty-lines 1))))
 
    #+end_src
 
@@ -2533,7 +2542,6 @@ Org-Agenda
 *** Sane Defaults
     #+begin_src emacs-lisp
 
-    (setq org-agenda-files '("~/Notebooks" "~/Notebooks/calendars/"))
     ;; Hide some tags from the agenda to reduce noise
     (setq org-agenda-hide-tags-regexp "dkist\\|sunpy\\|reoccurring\\|aperiocontracts")
 

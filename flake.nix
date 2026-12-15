@@ -58,6 +58,19 @@
               '';
             };
           };
+
+          apps.cadair-emacs = {
+            type = "app";
+            program = pkgs.writeShellApplication {
+              name = "cadair-emacs";
+              runtimeInputs = [ pkgs.coreutils ];
+              text = ''
+                "${self'.packages.cadair-emacs}/bin/emacs" "--init-dir=~/.cadair-emacs.d/" "$@"
+              '';
+            };
+          };
+
+          apps.default = self'.apps.cadair-emacs;
         };
 
         flake = {

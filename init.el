@@ -301,7 +301,7 @@
     "o f" '(consult-org-agenda :wk "Find Agenda Item")
     "o h" '(org-insert-todo-heading :wk "Insert TODO heading")
     "o s" '(org-insert-todo-subheading :wk "Insert TODO subheading")
-    "o t" '(lambda() (interactive)(find-file "~/Notebooks/ToDo.org") :wk "Open ToDo.org")
+    "o t" '(lambda() (interactive)(find-file (concat org-directory "ToDo.org")) :wk "Open ToDo.org")
     )
 
   (start/leader-keys
@@ -852,8 +852,7 @@ If FORCE-P, overwrite the destination file if it exists, without confirmation."
  )
 
 (use-package combobulate
-  :vc (:url "https://github.com/mickeynp/combobulate.git"
-       :rev "master")
+  :ensure nil
   :hook ((prog-mode . combobulate-mode)))
 
 (my-local-leader
@@ -1115,9 +1114,7 @@ falling back on searching your PATH."
   "y h" '(cadair/toggle-ty-inlay-hints :wk "Toggle ty Inlay Hints")
   )
 
-(use-package cython-mode
-  :vc (:url "https://github.com/cython/emacs-cython-mode"
-       :rev "master"))
+(use-package cython-mode)
 
 (add-to-list 'auto-mode-alist '("\\.yml\\'" . yaml-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.yaml\\'" . yaml-ts-mode))
@@ -1457,8 +1454,21 @@ Automatically narrows to the YAML section on activation."
 
 (use-package zeal-at-point)
 
+;; All my org files live in one directory.
+(setq org-directory "~/Notebooks/")
+
+;; My main agenda files are flat in that one directory.
+(setq cadair-default-org-files (file-expand-wildcards (concat org-directory "*.org")))
+
+;; Capture new org notes into this file by default
+(defvar cadair-capture-file (concat org-directory "refile.org"))
+
+;; Agenda files (or directories)
+(setq org-agenda-files '(org-directory (concat org-directory "calendars/")))
+
+;; Each year gets it's own panning file.
 (setq cadair-year-plan
-      (expand-file-name (format "~/Notebooks/%s.org"
+      (expand-file-name (format (concat org-directory "%s.org")
                                 (format-time-string "%Y"))))
 
 (use-package org
@@ -1547,8 +1557,7 @@ Automatically narrows to the YAML section on activation."
 (use-package htmlize)
 
 (use-package ox-reveal
-  :vc (:url "https://github.com/Cadair/org-reveal.git"
-       :rev "master"))
+  :ensure nil)
 
 (my-local-leader
      :states '(normal visual)
@@ -1735,10 +1744,6 @@ Automatically narrows to the YAML section on activation."
   "." 'org-agenda-goto-today
   )
 
-;; All my org files live in one directory
-(setq org-directory "~/Notebooks/")
-(setq cadair-default-org-files (file-expand-wildcards "~/Notebooks/*.org"))
-
 ;; Some general config
 (setq org-duration-format 'h:mm)
 (setq org-cycle-separator-lines -1)
@@ -1790,7 +1795,7 @@ Automatically narrows to the YAML section on activation."
   :hook
   (after-init-hook . secretaria-unknown-time-always-remind-me)
   :custom
-  (secretaria-clocked-task-save-file "~/Notebooks/secretaria-clocked-task")
+  (secretaria-clocked-task-save-file (concat org-directory "secretaria-clocked-task"))
   (secretaria-notification-to-html t)
   )
 
@@ -1831,7 +1836,6 @@ Automatically narrows to the YAML section on activation."
 (advice-add 'org-capture :after #'cadair/org-capture-full-window)
 (advice-add 'org-capture-finalize :after #'cadair/org-capture-finalize-delete-frame)
 
-(defvar cadair-capture-file "~/Notebooks/refile.org")
 (setq org-default-notes-file cadair-capture-file)
 
 ;; This seems to work for protocol setup: http://www.mediaonfire.com/blog/2017_07_21_org_protocol_firefox.html
@@ -1855,8 +1859,8 @@ Automatically narrows to the YAML section on activation."
                "* %? :NOTE:\n%U\n%a\n" :clock-in t :clock-resume t)
               ("h" "Habit" entry (file cadair-capture-file)
                "* NEXT %?\n%U\n%a\nSCHEDULED: %(format-time-string \"%<<%Y-%m-%d %a .+1d/3d>>\")\n:PROPERTIES:\n:STYLE: habit\n:REPEAT_TO_STATE: NEXT\n:END:\n")
-              ("d" "Day Block Planning" entry (file+olp+datetree cadair-year-plan) (file "~/Notebooks/capture_templates/day_block.org") :empty-lines 1 :tree-type week :time-prompt t)
-              ("w" "Week Block Planning" entry (file+olp cadair-year-plan "2026") (file "~/Notebooks/capture_templates/week_block.org") :empty-lines 1))))
+              ("d" "Day Block Planning" entry (file+olp+datetree cadair-year-plan) (file (concat org-directory "capture_templates/day_block.org")) :empty-lines 1 :tree-type week :time-prompt t)
+              ("w" "Week Block Planning" entry (file+olp cadair-year-plan "2026") (file (concat org-directory "capture_templates/week_block.org")) :empty-lines 1))))
 
 ; Targets include this file and any file contributing to the agenda
 (setq org-refile-targets (quote ((nil :maxlevel . 7)
@@ -1880,7 +1884,6 @@ Automatically narrows to the YAML section on activation."
                            (?B . (:foreground "LightSteelBlue"))
                            (?C . (:foreground "OliveDrab"))))
 
-(setq org-agenda-files '("~/Notebooks" "~/Notebooks/calendars/"))
 ;; Hide some tags from the agenda to reduce noise
 (setq org-agenda-hide-tags-regexp "dkist\\|sunpy\\|reoccurring\\|aperiocontracts")
 
@@ -2014,7 +2017,7 @@ Automatically narrows to the YAML section on activation."
               (format "%s" (org-clock-waybar--get-tags)))))
 
 (use-package org-clock-waybar
-  :vc (:url "https://gitea.polonkai.eu/gergely/org-clock-waybar.git" :rev "main")
+  :ensure nil
   :config
   (org-clock-waybar-setup)
   :custom
@@ -2030,7 +2033,7 @@ Automatically narrows to the YAML section on activation."
 
 (use-package org-clock-float
   :requires (request)
-  :vc (:url "https://github.com/Cadair/org-clock-float.git" :rev :latest)
+  :ensure nil
   ;; For local development
   ;; :load-path "/home/stuart/Git/org-clock-float/"
   :config
