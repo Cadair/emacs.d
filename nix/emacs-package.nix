@@ -110,6 +110,10 @@ in
     nixfmt
     ## YAML
     yaml-language-server
+    ## Ansible
+    ansible-language-server
+    ansible-lint
+    ansible
     ## Language
     harper
     ## zig

@@ -745,7 +745,7 @@ If FORCE-P, overwrite the destination file if it exists, without confirmation."
 
 (use-package eglot
   :ensure nil ;; Don't install eglot because it's now built-in
-  :hook ((python-mode python-ts-mode nix-mode nix-ts-mode scad-mode markdown-mode rst-mode yaml-ts-mode) . eglot-ensure)
+  :hook ((python-mode python-ts-mode nix-mode nix-ts-mode scad-mode markdown-mode rst-mode) . eglot-ensure)
   :config
   (add-to-list 'eglot-server-programs '(nix-mode . ("nixd")))
   (add-to-list 'eglot-server-programs '(scad-mode . ("openscad-lsp")))
@@ -753,6 +753,7 @@ If FORCE-P, overwrite the destination file if it exists, without confirmation."
   (add-to-list 'eglot-server-programs '(rst-mode . ("harper-ls" "--stdio")))
   (add-to-list 'eglot-server-programs '(markdown-mode . ("harper-ls" "--stdio")))
   (add-to-list 'eglot-server-programs '(yaml-ts-mode . ("yaml-language-server" "--stdio")))
+  (add-to-list 'eglot-server-programs '(ansible-yaml-mode . ("ansible-language-server" "--stdio")))
   (add-to-list 'eglot-server-programs '(python-ts-mode . ("ty" "server")))
   (add-to-list 'eglot-server-programs '(zig-mode . ("zls")))
   ;; Dynamically compose the workspace configuration so I can turn
@@ -1118,6 +1119,33 @@ falling back on searching your PATH."
 
 (add-to-list 'auto-mode-alist '("\\.yml\\'" . yaml-ts-mode))
 (add-to-list 'auto-mode-alist '("\\.yaml\\'" . yaml-ts-mode))
+
+(require 'cl-lib)
+
+(defconst cadair/ansible-project-markers
+  '("ansible.cfg" ".ansible-lint" "galaxy.yml" "requirements.yml" ".debops.cfg")
+  "Files whose presence in a parent directory marks this as an Ansible project.")
+
+(defun cadair/ansible-project-p ()
+  "Non-nil if this YAML buffer sits inside an Ansible project."
+  (and buffer-file-name
+       (cl-some (lambda (marker) (locate-dominating-file default-directory marker))
+                cadair/ansible-project-markers)))
+
+;; entering ansible-yaml-mode re-runs this hook via the parent's, hence the eq guard
+(defun cadair/yaml-maybe-ansible ()
+  "Enter `ansible-yaml-mode' in Ansible projects, then start Eglot."
+  (unless (eq major-mode 'ansible-yaml-mode)
+    (when (cadair/ansible-project-p)
+      (ansible-yaml-mode))
+    (eglot-ensure)))
+
+(define-derived-mode ansible-yaml-mode yaml-ts-mode "Ansible"
+  "Like `yaml-ts-mode' but Eglot runs `ansible-language-server'.")
+
+(add-hook 'yaml-ts-mode-hook #'cadair/yaml-maybe-ansible)
+;; Tell treesit-fold our new mode is just yaml-mode
+(push `(ansible-yaml-mode . ,(treesit-fold-parsers-yaml)) treesit-fold-range-alist)
 
 (defun cadair/narrow-to-yaml ()
   (interactive)
